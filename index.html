@@ -34,20 +34,22 @@ header{background:var(--red);color:#fff;overflow:hidden}
 .tag{background:rgba(255,255,255,.18);border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px}
 .tag.st{background:var(--yel);color:#2a1a14}
 .tag.st.off{background:#2a1a14;color:#fff}
+.hero .bn{width:100%;max-width:560px;justify-self:center;border-radius:22px;box-shadow:0 14px 28px rgba(0,0,0,.25);display:block}.lg{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;margin-bottom:10px;display:block}
 .hero svg{width:100%;max-width:420px;justify-self:center;filter:drop-shadow(0 14px 18px rgba(0,0,0,.25))}
 .note{font-size:13px;opacity:.85;margin-top:10px}
-@media(max-width:640px){.hero{grid-template-columns:1fr;padding-top:20px}.hero svg{max-width:260px;order:-1}}
+@media(max-width:640px){.hero{grid-template-columns:1fr;padding-top:20px}.hero svg{max-width:260px;order:-1}.hero .bn{order:-1}}
 </style>
 <div id="loja">
 <header>
  <div class="wrap hero">
   <div>
-   <h1 id="lojaNome">Cardápio</h1>
+   <img id="lojaLogo" class="lg" alt="" hidden><h1 id="lojaNome">Cardápio</h1>
    <p id="lojaDesc"></p>
    <div class="tags" id="tags"></div>
    <div class="note" id="exNote" hidden>Cardápio, preços e bairros de exemplo.</div>
   </div>
-  <svg viewBox="0 0 400 300" role="img" aria-label="Marmita aberta com arroz, feijão, carne e salada">
+  <img id="lojaBanner" class="bn" alt="" hidden>
+  <svg id="heroSvg" viewBox="0 0 400 300" role="img" aria-label="Marmita aberta com arroz, feijão, carne e salada">
    <rect x="20" y="40" width="360" height="230" rx="30" fill="#f4f1ec"/>
    <rect x="32" y="52" width="336" height="206" rx="22" fill="#fff"/>
    <rect x="44" y="64" width="150" height="182" rx="16" fill="#fbf6ea"/>
@@ -176,7 +178,7 @@ textarea.in{min-height:70px;resize:vertical}
 .atop{background:#2a1a14;color:#fff}
 .atop .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px;flex-wrap:wrap}
 .atop h1{font-size:30px}
-.atop a{color:#fff;font-weight:800}
+.atop a{color:#fff;font-weight:800}.atop .small{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
 .anav{background:var(--soft)}
 .anav .chips{background:none}
 .apanel{padding-block:18px 40px;max-width:760px}
@@ -300,6 +302,7 @@ function renderLoja(){
   $("#lojaDesc").textContent=C.loja.descricao;
   $("#exNote").hidden=!C.loja.exemplo;
   document.title=C.loja.nome+" · Cardápio";
+  {const b=safeImg(C.loja.banner),l=safeImg(C.loja.logo);$("#lojaBanner").hidden=!b;$("#heroSvg").style.display=b?"none":"";if(b){$("#lojaBanner").src=b;$("#lojaBanner").alt="Banner da "+C.loja.nome}$("#lojaLogo").hidden=!l;if(l){$("#lojaLogo").src=l;$("#lojaLogo").alt="Logo da "+C.loja.nome}}
   $("#tags").innerHTML=`<span class="tag st ${ST.aberto?"":"off"}">${esc(ST.txt)}</span>${C.loja.agend.ativo?`<span class="tag">${C.loja.agend.so?"Apenas agendamento":"Aceita agendamento"}</span>`:""}${C.loja.tempoEntrega?`<span class="tag">Entrega ${esc(C.loja.tempoEntrega)}</span>`:""}${C.loja.pedidoMinimo?`<span class="tag">Pedido mínimo ${brl(C.loja.pedidoMinimo)}</span>`:""}${C.loja.enderecoRetirada?'<span class="tag">Retirada no local</span>':""}`;
   const cats=C.cats.filter(c=>C.produtos.some(p=>p.cat==c.id));
   $("#chips").innerHTML=cats.map(c=>`<a href="#c-${esc(c.id)}" data-c="${esc(c.id)}">${esc(c.n)}</a>`).join("");
@@ -494,6 +497,8 @@ function aRender(){
     <div class="two"><div>${inp("loja.whatsapp","WhatsApp que recebe os pedidos (com DDI e DDD)",L.whatsapp,'inputmode="tel" placeholder="5575999999999"')}</div><div>${inp("loja.pix","Chave Pix",L.pix)}</div>
     <div>${inp("loja.pedidoMinimo","Pedido mínimo (R$)",L.pedidoMinimo,'inputmode="decimal" data-num')}</div><div>${inp("loja.tempoEntrega","Tempo de entrega",L.tempoEntrega)}</div></div>
     ${inp("loja.enderecoRetirada","Endereço para retirada (vazio = sem retirada)",L.enderecoRetirada)}
+    <h2>Logo e foto de capa</h2><div class="photo" style="margin-bottom:10px"><div class="ic" style="border-radius:50%">${safeImg(L.logo)?`<img src="${safeImg(L.logo)}" alt="">`:ICON.box}</div><div><label class="btn alt" style="display:inline-flex;align-items:center">Escolher logo<input type="file" accept="image/*" id="upLogo" hidden></label> ${L.logo?'<button class="small" id="rmLogo">Tirar</button>':""}</div></div>
+    <div class="photo"><div class="ic" style="width:140px">${safeImg(L.banner)?`<img src="${safeImg(L.banner)}" alt="">`:ICON.box}</div><div><label class="btn alt" style="display:inline-flex;align-items:center">Escolher capa<input type="file" accept="image/*" id="upBanner" hidden></label> ${L.banner?'<button class="small" id="rmBanner">Tirar</button>':""}</div></div>
     <label class="f" for="a_cor">Cor da loja</label><input class="in" type="color" id="a_cor" data-k="loja.cor" value="${esc(L.cor||"#d63a1f")}" style="padding:4px;width:120px">
     <label class="sw"><input type="checkbox" data-k="loja.aceitarFechado" ${L.aceitarFechado?"checked":""}> Aceitar pedidos fora do horário (para agendar)</label>
     <label class="sw"><input type="checkbox" data-k="loja.exemplo" ${L.exemplo?"checked":""}> Mostrar aviso “cardápio de exemplo”</label>`;
@@ -648,7 +653,7 @@ const STN={novo:"Novo",preparo:"Em preparo",pronto:"Pronto",saiu:"Saiu para entr
 const PAGN={pix:"Pix",dinheiro:"Dinheiro",cartao:"Cartão"};
 const telWa=t=>{let d=String(t||"").replace(/\D/g,"");if(d.length<=11)d="55"+d;return d};
 const dtf=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
-const toFS=c=>{const x=clone(c);x.horarios=x.horarios.map(h=>h?{a:h[0],b:h[1]}:null);x.produtos.forEach(p=>p.foto="");return x};
+const toFS=c=>{const x=clone(c);x.horarios=x.horarios.map(h=>h?{a:h[0],b:h[1]}:null);x.produtos.forEach(p=>p.foto="");x.loja.logo="";x.loja.banner="";return x};
 const fromFS=c=>{c.horarios=(c.horarios||[]).map(h=>h?[h.a,h.b]:null);return norm(c)};
 
 /* --- pedido do cliente --- */
@@ -848,8 +853,9 @@ $("#apanel").addEventListener("change",e=>{
   if(t.id=="pSom"){pr.som=t.checked;ls.set("mx_print",pr);if(t.checked)beep()}
   if(t.id=="pAuto"){pr.auto=t.checked;ls.set("mx_print",pr)}
   if(t.id=="pPap"){pr.papel=t.value;ls.set("mx_print",pr)}
+  if((t.id=="upLogo"||t.id=="upBanner")&&t.files[0]){const big=t.id=="upBanner",img=new Image();img.onload=()=>{const sc=Math.min(1,(big?1200:400)/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);C.loja[big?"banner":"logo"]=cv.toDataURL("image/jpeg",.8);URL.revokeObjectURL(img.src);dirty();aRender();renderLoja()};img.src=URL.createObjectURL(t.files[0])}
 });
-$("#apanel").addEventListener("click",e=>{if(e.target.closest("#board"))boardClick(e)});
+$("#apanel").addEventListener("click",e=>{if(e.target.closest("#board"))boardClick(e);const id=e.target.id;if(id=="rmLogo"||id=="rmBanner"){C.loja[id=="rmLogo"?"logo":"banner"]="";dirty();aRender();renderLoja()}});
 $("#sair").onclick=async()=>{if(fauth)await fauth.signOut()};
 
 async function salvarFB(m){
@@ -857,13 +863,14 @@ async function salvarFB(m){
   m.textContent="Salvando…";
   try{
     const batch=db.batch(),novas={};
-    for(const p of C.produtos){const f=p.foto||"";if(f!==(FOTOS[p.id]||"")){if(f)batch.set(db.doc("fotos/"+p.id),{img:f});else batch.delete(db.doc("fotos/"+p.id))}novas[p.id]=f}
+    const imgs=[...C.produtos.map(p=>[p.id,p.foto||""]),["_logo",C.loja.logo||""],["_banner",C.loja.banner||""]];
+    for(const [id,f] of imgs){if(f!==(FOTOS[id]||"")){if(f)batch.set(db.doc("fotos/"+id),{img:f});else batch.delete(db.doc("fotos/"+id))}novas[id]=f}
     batch.set(db.doc("config/loja"),toFS(C));await batch.commit();
     FOTOS=novas;pub=JSON.stringify(C);dirty();m.textContent="Salvo! Os clientes já veem as mudanças.";
   }catch(x){m.textContent=x.code=="permission-denied"?"Este e-mail não tem permissão para salvar. Confira as regras do Firebase.":"Não foi possível salvar: "+(x.message||x)}
 }
 async function loadCfg(){
-  if(await fbReady&&db){try{const s=await db.doc("config/loja").get();if(s.exists){const c=fromFS(s.data());const f=await db.collection("fotos").get();FOTOS={};f.forEach(d=>FOTOS[d.id]=d.data().img||"");c.produtos.forEach(p=>p.foto=FOTOS[p.id]||"");C=c;pub=JSON.stringify(C);return}}catch(e){console.error(e)}}
+  if(await fbReady&&db){try{const s=await db.doc("config/loja").get();if(s.exists){const c=fromFS(s.data());const f=await db.collection("fotos").get();FOTOS={};f.forEach(d=>FOTOS[d.id]=d.data().img||"");c.produtos.forEach(p=>p.foto=FOTOS[p.id]||"");c.loja.logo=FOTOS._logo||"";c.loja.banner=FOTOS._banner||"";C=c;pub=JSON.stringify(C);return}}catch(e){console.error(e)}}
   try{const r=await fetch("config.json?v="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&j.loja&&j.produtos){C=norm(j);pub=JSON.stringify(C)}}}catch(e){}
 }
 
