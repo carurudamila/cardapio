@@ -180,7 +180,7 @@ textarea.in{min-height:70px;resize:vertical}
 .atop h1{font-size:30px}
 .atop a{color:#fff;font-weight:800}.atop .small{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
 .anav{background:var(--soft)}
-.anav .chips{background:none}
+.anav .chips{background:none;flex-wrap:wrap;overflow-x:visible;gap:6px}.anav .chips button{padding:8px 14px}
 .apanel{padding-block:18px 40px;max-width:760px}
 .apanel h2{font-size:26px;margin:18px 0 6px}
 .help{color:var(--mute);font-size:14px;margin:0 0 10px}
@@ -458,7 +458,7 @@ $("#copyPix").onclick=async()=>{try{await navigator.clipboard.writeText(C.loja.p
 $("#openCart").onclick=()=>{renderCart();$("#dCart").showModal()};
 
 /* ================= PAINEL ================= */
-const TABS=[["pedidos","Pedidos"],["relatorios","Relatórios"],["clientes","Clientes"],["dia","Hoje"],["cardapio","Cardápio"],["loja","Dados da loja"],["horarios","Horários"],["agenda","Agendamento"],["bairros","Entrega"],["cupons","Cupons"],["publicar","Publicar"]];
+const TABS=[["pedidos","Pedidos"],["relatorios","Relatórios"],["clientes","Clientes"],["dia","Hoje"],["cardapio","Cardápio"],["loja","Dados da loja"],["horarios","Horários"],["agenda","Agendamento"],["bairros","Entrega"],["cupons","Cupons"],["publicar",window.FIREBASE_CONFIG?"Salvar":"Publicar"]];
 let tab="pedidos";
 const setPath=(o,path,v)=>{const k=path.split(".");let x=o;for(let i=0;i<k.length-1;i++)x=x[isNaN(k[i])?k[i]:+k[i]];const last=k[k.length-1];x[isNaN(last)?last:+last]=v};
 function dirty(){const d=JSON.stringify(C)!==pub;$("#dirty").hidden=!d;ls.set("mx_draft",d?C:null)}
