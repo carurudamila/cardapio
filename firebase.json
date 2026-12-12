@@ -1,0 +1,24 @@
+{
+  "hosting": {
+    "site": "carurudamila",
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".git/**",
+      "**/.*",
+      "firestore.rules",
+      "README.md"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|json)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}
