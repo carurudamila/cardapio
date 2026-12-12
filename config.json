@@ -1,0 +1,195 @@
+{
+ "loja": {
+  "nome": "Caruru da Mila",
+  "descricao": "Comida caseira com amor. Caruru baiano com vatapá, quiabo, arroz e farofa.",
+  "whatsapp": "5575998277803",
+  "pix": "75998277803",
+  "pedidoMinimo": 0,
+  "tempoEntrega": "",
+  "enderecoRetirada": "Rua da Creche, 05, Bom Viver, Rio Real",
+  "aceitarFechado": false,
+  "pausado": false,
+  "cor": "#e2711d",
+  "exemplo": false,
+  "agend": {
+   "ativo": true,
+   "so": false,
+   "antMin": 60,
+   "dias": 7,
+   "intervalo": 30
+  }
+ },
+ "horarios": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  [
+   "11:30",
+   "14:00"
+  ],
+  [
+   "11:30",
+   "14:00"
+  ]
+ ],
+ "bairros": [
+  {
+   "n": "Centro",
+   "t": 6
+  },
+  {
+   "n": "Outros bairros (mais distantes)",
+   "t": 0,
+   "c": true
+  }
+ ],
+ "cats": [
+  {
+   "id": "caruru",
+   "n": "Caruru",
+   "ic": "pot"
+  },
+  {
+   "id": "bebidas",
+   "n": "Bebidas",
+   "ic": "cup"
+  }
+ ],
+ "produtos": [
+  {
+   "id": "mini-file",
+   "cat": "caruru",
+   "nome": "Mini Filé de Peito 300g",
+   "desc": "Filé de peito em cubos, vatapá, quiabo, arroz e farofa.",
+   "preco": 18,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "mini-sob",
+   "cat": "caruru",
+   "nome": "Mini Sobrecoxa 300g",
+   "desc": "Sobrecoxa, vatapá, quiabo, arroz e farofa.",
+   "preco": 18,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "trad-file",
+   "cat": "caruru",
+   "nome": "Tradicional Filé de Peito 500g",
+   "desc": "Filé de peito em cubos, vatapá, quiabo, arroz e farofa.",
+   "preco": 24,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "trad-sob",
+   "cat": "caruru",
+   "nome": "Tradicional Sobrecoxa 500g",
+   "desc": "Sobrecoxa, vatapá, quiabo, arroz e farofa.",
+   "preco": 24,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "trad-mix",
+   "cat": "caruru",
+   "nome": "Tradicional Filé/Sobrecoxa 500g",
+   "desc": "Sobrecoxa e filé de peito, vatapá, quiabo, arroz e farofa.",
+   "preco": 24,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "mega-file",
+   "cat": "caruru",
+   "nome": "Mega Filé de Peito 750g",
+   "desc": "Filé de peito em cubos, vatapá, quiabo, arroz e farofa.",
+   "preco": 35,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "mega-mix",
+   "cat": "caruru",
+   "nome": "Mega Filé/Sobrecoxa 750g",
+   "desc": "Sobrecoxa e filé de peito, vatapá, quiabo, arroz e farofa.",
+   "preco": 35,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "mega-sob",
+   "cat": "caruru",
+   "nome": "Mega Sobrecoxa 750g",
+   "desc": "Sobrecoxa, vatapá, quiabo, arroz e farofa.",
+   "preco": 35,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "coca-1l",
+   "cat": "bebidas",
+   "nome": "Coca-Cola 1L",
+   "desc": "",
+   "preco": 10,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "coca-zero-1l",
+   "cat": "bebidas",
+   "nome": "Coca-Cola Zero 1L",
+   "desc": "",
+   "preco": 10,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "coca-lata",
+   "cat": "bebidas",
+   "nome": "Coca-Cola lata 350ml",
+   "desc": "",
+   "preco": 6,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  },
+  {
+   "id": "coca-zero-lata",
+   "cat": "bebidas",
+   "nome": "Coca-Cola Zero lata 350ml",
+   "desc": "",
+   "preco": 6,
+   "dias": [],
+   "ativo": true,
+   "foto": "",
+   "grupos": []
+  }
+ ],
+ "cupons": []
+}
