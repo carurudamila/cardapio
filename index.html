@@ -619,7 +619,7 @@ $("#pBody").addEventListener("input",e=>{
 });
 $("#pBody").addEventListener("change",e=>{
   if(e.target.id!="pFoto"||!e.target.files[0])return;
-  const img=new Image();img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);ed.foto=cv.toDataURL("image/jpeg",.72);URL.revokeObjectURL(img.src);pRender()};
+  const img=new Image();img.onload=()=>{const s=Math.min(1,360/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);ed.foto=cv.toDataURL("image/jpeg",.7);URL.revokeObjectURL(img.src);pRender()};
   img.src=URL.createObjectURL(e.target.files[0]);
 });
 $("#pBody").addEventListener("click",e=>{
@@ -653,6 +653,7 @@ const STN={novo:"Novo",preparo:"Em preparo",pronto:"Pronto",saiu:"Saiu para entr
 const PAGN={pix:"Pix",dinheiro:"Dinheiro",cartao:"Cartão"};
 const telWa=t=>{let d=String(t||"").replace(/\D/g,"");if(d.length<=11)d="55"+d;return d};
 const dtf=d=>String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i+=7)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)+s.length.toString(36)};
 const toFS=c=>{const x=clone(c);x.horarios=x.horarios.map(h=>h?{a:h[0],b:h[1]}:null);x.produtos.forEach(p=>p.foto="");x.loja.logo="";x.loja.banner="";return x};
 const fromFS=c=>{c.horarios=(c.horarios||[]).map(h=>h?[h.a,h.b]:null);return norm(c)};
 
@@ -855,7 +856,7 @@ $("#apanel").addEventListener("change",e=>{
   if(t.id=="pSom"){pr.som=t.checked;ls.set("mx_print",pr);if(t.checked)beep()}
   if(t.id=="pAuto"){pr.auto=t.checked;ls.set("mx_print",pr)}
   if(t.id=="pPap"){pr.papel=t.value;ls.set("mx_print",pr)}
-  if((t.id=="upLogo"||t.id=="upBanner")&&t.files[0]){const big=t.id=="upBanner",img=new Image();img.onload=()=>{const sc=Math.min(1,(big?1200:400)/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);C.loja[big?"banner":"logo"]=cv.toDataURL("image/jpeg",.8);URL.revokeObjectURL(img.src);dirty();aRender();renderLoja()};img.src=URL.createObjectURL(t.files[0])}
+  if((t.id=="upLogo"||t.id=="upBanner")&&t.files[0]){const big=t.id=="upBanner",img=new Image();img.onload=()=>{const sc=Math.min(1,(big?1000:256)/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);C.loja[big?"banner":"logo"]=cv.toDataURL("image/jpeg",.8);URL.revokeObjectURL(img.src);dirty();aRender();renderLoja()};img.src=URL.createObjectURL(t.files[0])}
 });
 $("#apanel").addEventListener("click",e=>{if(e.target.closest("#board"))boardClick(e);const id=e.target.id;if(id=="rmLogo"||id=="rmBanner"){C.loja[id=="rmLogo"?"logo":"banner"]="";dirty();aRender();renderLoja()}});
 $("#sair").onclick=async()=>{if(fauth)await fauth.signOut()};
@@ -867,12 +868,13 @@ async function salvarFB(m){
     const batch=db.batch(),novas={};
     const imgs=[...C.produtos.map(p=>[p.id,p.foto||""]),["_logo",C.loja.logo||""],["_banner",C.loja.banner||""]];
     for(const [id,f] of imgs){if(f!==(FOTOS[id]||"")){if(f)batch.set(db.doc("fotos/"+id),{img:f});else batch.delete(db.doc("fotos/"+id))}novas[id]=f}
-    batch.set(db.doc("config/loja"),toFS(C));await batch.commit();
+    const cf=toFS(C);cf.fotoVer={};for(const [id,f] of imgs)if(f)cf.fotoVer[id]=hsh(f);
+    batch.set(db.doc("config/loja"),cf);await batch.commit();
     FOTOS=novas;pub=JSON.stringify(C);dirty();m.textContent="Salvo! Os clientes já veem as mudanças.";
   }catch(x){m.textContent=x.code=="permission-denied"?"Este e-mail não tem permissão para salvar. Confira as regras do Firebase.":"Não foi possível salvar: "+(x.message||x)}
 }
 async function loadCfg(){
-  if(await fbReady&&db){try{const s=await db.doc("config/loja").get();if(s.exists){const c=fromFS(s.data());const f=await db.collection("fotos").get();FOTOS={};f.forEach(d=>FOTOS[d.id]=d.data().img||"");c.produtos.forEach(p=>p.foto=FOTOS[p.id]||"");c.loja.logo=FOTOS._logo||"";c.loja.banner=FOTOS._banner||"";C=c;pub=JSON.stringify(C);return}}catch(e){console.error(e)}}
+  if(await fbReady&&db){try{const s=await db.doc("config/loja").get();if(s.exists){const c=fromFS(s.data());FOTOS={};const FV=s.data().fotoVer;if(FV){await Promise.all(Object.entries(FV).map(async([id,h])=>{const k="mx_f_"+id,cc=ls.get(k,null);if(cc&&cc.h===h){FOTOS[id]=cc.img;return}try{const d=await db.doc("fotos/"+id).get();const img=d.exists?d.data().img||"":"";FOTOS[id]=img;try{localStorage.setItem(k,JSON.stringify({h,img}))}catch(e){}}catch(e){}}))}else{const f=await db.collection("fotos").get();f.forEach(d=>FOTOS[d.id]=d.data().img||"")}c.produtos.forEach(p=>p.foto=FOTOS[p.id]||"");c.loja.logo=FOTOS._logo||"";c.loja.banner=FOTOS._banner||"";C=c;pub=JSON.stringify(C);return}}catch(e){console.error(e)}}
   try{const r=await fetch("config.json?v="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&j.loja&&j.produtos){C=norm(j);pub=JSON.stringify(C)}}}catch(e){}
 }
 
