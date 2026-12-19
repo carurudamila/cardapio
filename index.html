@@ -249,7 +249,9 @@ textarea.in{min-height:70px;resize:vertical}
 .tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.tb td small{display:block;color:var(--mute)}.tb .small{min-height:36px;padding:4px 10px;text-decoration:none;color:var(--ink)}
 .chips .small{background:var(--card)}
 #comanda{display:none}
-@media print{body>*:not(#comanda){display:none!important}body{padding:0;background:#fff}#comanda{display:block;color:#000;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace}#comanda .cc{text-align:center}#comanda .big{font-size:16px;font-weight:800}#comanda .cl{border-top:1px dashed #000;margin:6px 0}#comanda .cr{display:flex;justify-content:space-between;gap:8px}#comanda .cd{padding-left:10px}@page{margin:2mm}}
+.impg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}@media(max-width:700px){.impg{grid-template-columns:minmax(0,1fr)}}
+.impprev{background:#fff;color:#000;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.35;max-width:100%;overflow:auto;box-shadow:0 4px 14px rgba(0,0,0,.08)}.impprev .cc{text-align:center}.impprev .big{font-size:1.2em;font-weight:800}.impprev .cl{border-top:1px dashed #000;margin:6px 0}.impprev .cr{display:flex;justify-content:space-between;gap:8px}.impprev .cr>span:last-child{flex-shrink:0;white-space:nowrap}.impprev .cd{padding-left:10px}.impprev .via+.via{border-top:3px double #999;margin-top:14px;padding-top:10px}
+@media print{body>*:not(#comanda){display:none!important}body{padding:0;background:#fff}#comanda{display:block;color:#000;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace}#comanda .cc{text-align:center}#comanda .big{font-size:1.2em;font-weight:800}#comanda .cl{border-top:1px dashed #000;margin:6px 0}#comanda .cr{display:flex;justify-content:space-between;gap:8px}#comanda .cr>span:last-child{flex-shrink:0;white-space:nowrap}#comanda .cd{padding-left:10px}#comanda .via+.via{break-before:page;page-break-before:always}@page{margin:2mm}}
 </style>
 <script>
 const DEFAULT={"loja": {"nome": "Caruru da Mila", "descricao": "Comida caseira com amor. Caruru baiano com vatapá, quiabo, arroz e farofa.", "whatsapp": "5575998277803", "pix": "75998277803", "pedidoMinimo": 0, "tempoEntrega": "", "enderecoRetirada": "Rua da Creche, 05, Bom Viver, Rio Real", "aceitarFechado": false, "pausado": false, "cor": "#e2711d", "exemplo": false, "agend": {"ativo": true, "so": false, "antMin": 60, "dias": 7, "intervalo": 30}}, "horarios": [null, null, null, null, null, ["11:30", "14:00"], ["11:30", "14:00"]], "bairros": [{"n": "Centro", "t": 6}, {"n": "Outros bairros (mais distantes)", "t": 0, "c": true}], "cats": [{"id": "caruru", "n": "Caruru", "ic": "pot"}, {"id": "bebidas", "n": "Bebidas", "ic": "cup"}], "produtos": [{"id": "mini-file", "cat": "caruru", "nome": "Mini Filé de Peito 300g", "desc": "Filé de peito em cubos, vatapá, quiabo, arroz e farofa.", "preco": 18, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "mini-sob", "cat": "caruru", "nome": "Mini Sobrecoxa 300g", "desc": "Sobrecoxa, vatapá, quiabo, arroz e farofa.", "preco": 18, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "trad-file", "cat": "caruru", "nome": "Tradicional Filé de Peito 500g", "desc": "Filé de peito em cubos, vatapá, quiabo, arroz e farofa.", "preco": 24, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "trad-sob", "cat": "caruru", "nome": "Tradicional Sobrecoxa 500g", "desc": "Sobrecoxa, vatapá, quiabo, arroz e farofa.", "preco": 24, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "trad-mix", "cat": "caruru", "nome": "Tradicional Filé/Sobrecoxa 500g", "desc": "Sobrecoxa e filé de peito, vatapá, quiabo, arroz e farofa.", "preco": 24, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "mega-file", "cat": "caruru", "nome": "Mega Filé de Peito 750g", "desc": "Filé de peito em cubos, vatapá, quiabo, arroz e farofa.", "preco": 35, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "mega-mix", "cat": "caruru", "nome": "Mega Filé/Sobrecoxa 750g", "desc": "Sobrecoxa e filé de peito, vatapá, quiabo, arroz e farofa.", "preco": 35, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "mega-sob", "cat": "caruru", "nome": "Mega Sobrecoxa 750g", "desc": "Sobrecoxa, vatapá, quiabo, arroz e farofa.", "preco": 35, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "coca-1l", "cat": "bebidas", "nome": "Coca-Cola 1L", "desc": "", "preco": 10, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "coca-zero-1l", "cat": "bebidas", "nome": "Coca-Cola Zero 1L", "desc": "", "preco": 10, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "coca-lata", "cat": "bebidas", "nome": "Coca-Cola lata 350ml", "desc": "", "preco": 6, "dias": [], "ativo": true, "foto": "", "grupos": []}, {"id": "coca-zero-lata", "cat": "bebidas", "nome": "Coca-Cola Zero lata 350ml", "desc": "", "preco": 6, "dias": [], "ativo": true, "foto": "", "grupos": []}], "cupons": []};
@@ -276,7 +278,7 @@ const thumb=(p,ic)=>{const f=safeImg(p.foto);return f?`<img src="${f}" alt="">`:
 
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-const norm=c=>{c.loja.agend=Object.assign({ativo:false,so:false,antMin:60,dias:3,intervalo:30},c.loja.agend||{});c.cupons=Array.isArray(c.cupons)?c.cupons:[];return c};
+const norm=c=>{c.loja.agend=Object.assign({ativo:false,so:false,antMin:60,dias:3,intervalo:30},c.loja.agend||{});c.cupons=Array.isArray(c.cupons)?c.cupons:[];c.impressao=Object.assign({topo:"",rodape:"Obrigado pela preferência!",tel:true,end:true,precos:true,obs:true,pag:true,letra:"m",vias:1,cozinha:false},c.impressao||{});return c};
 let C=norm(clone(DEFAULT));
 let pub=JSON.stringify(C);
 
@@ -458,7 +460,7 @@ $("#copyPix").onclick=async()=>{try{await navigator.clipboard.writeText(C.loja.p
 $("#openCart").onclick=()=>{renderCart();$("#dCart").showModal()};
 
 /* ================= PAINEL ================= */
-const TABS=[["pedidos","Pedidos"],["relatorios","Relatórios"],["clientes","Clientes"],["dia","Hoje"],["cardapio","Cardápio"],["loja","Dados da loja"],["horarios","Horários"],["agenda","Agendamento"],["bairros","Entrega"],["cupons","Cupons"],["publicar",window.FIREBASE_CONFIG?"Salvar":"Publicar"]];
+const TABS=[["pedidos","Pedidos"],["relatorios","Relatórios"],["clientes","Clientes"],["dia","Hoje"],["cardapio","Cardápio"],["loja","Dados da loja"],["horarios","Horários"],["agenda","Agendamento"],["bairros","Entrega"],["cupons","Cupons"],["impressao","Impressão"],["publicar",window.FIREBASE_CONFIG?"Salvar":"Publicar"]];
 let tab="pedidos";
 const setPath=(o,path,v)=>{const k=path.split(".");let x=o;for(let i=0;i<k.length-1;i++)x=x[isNaN(k[i])?k[i]:+k[i]];const last=k[k.length-1];x[isNaN(last)?last:+last]=v};
 function dirty(){const d=JSON.stringify(C)!==pub;$("#dirty").hidden=!d;ls.set("mx_draft",d?C:null)}
@@ -515,6 +517,21 @@ function aRender(){
     <div>${inp("loja.agend.intervalo","Intervalo entre horários (minutos)",A.intervalo,'inputmode="numeric" data-num')}</div></div>
     <p class="help" style="margin-top:12px">Exemplo: com intervalo de 30 min e loja abrindo às 11:30, os horários oferecidos são 11:30, 12:00, 12:30…</p>`;
   }
+  if(tab=="impressao"){
+    const I=C.impressao,ck=(k,t)=>`<label class="sw"><input type="checkbox" data-k="impressao.${k}" ${I[k]?"checked":""}> ${t}</label>`;
+    h=`<h2>Comanda impressa</h2><p class="help">Escolha o que sai no papel. A prévia ao lado mostra como fica; depois toque em Salvar.</p>
+    <div class="impg"><div>
+    <label class="f" for="a_imp_topo">Texto do topo (abaixo do nome da loja)</label><textarea class="in" id="a_imp_topo" data-k="impressao.topo" placeholder="Ex.: Rua da Creche, 05 · (75) 99827-7803">${esc(I.topo)}</textarea>
+    <label class="f" for="a_imp_rod">Texto do rodapé</label><textarea class="in" id="a_imp_rod" data-k="impressao.rodape" placeholder="Ex.: Obrigado! Siga @carurudamila">${esc(I.rodape)}</textarea>
+    <h3 style="font-size:19px;margin:16px 0 4px">Mostrar na comanda</h3>
+    ${ck("tel","Telefone do cliente")}${ck("end","Endereço de entrega")}${ck("precos","Preços e total")}${ck("obs","Observações do cliente")}${ck("pag","Forma de pagamento e troco")}
+    <div class="two"><div><label class="f" for="a_imp_letra">Tamanho da letra</label><select class="in" id="a_imp_letra" data-k="impressao.letra"><option value="p" ${I.letra=="p"?"selected":""}>Pequena</option><option value="m" ${I.letra=="m"?"selected":""}>Média</option><option value="g" ${I.letra=="g"?"selected":""}>Grande</option></select></div>
+    <div><label class="f" for="a_imp_vias">Vias do cliente</label><select class="in" id="a_imp_vias" data-k="impressao.vias" data-num><option value="1" ${+I.vias==1?"selected":""}>1 via</option><option value="2" ${+I.vias==2?"selected":""}>2 vias</option><option value="3" ${+I.vias==3?"selected":""}>3 vias</option></select></div></div>
+    ${ck("cozinha","Imprimir também uma via da cozinha (sem preços, endereço e telefone)")}
+    <p class="help" style="margin-top:10px">Papel (80 ou 58 mm), som e impressão automática ficam na aba Pedidos, porque valem para cada aparelho.</p>
+    <button class="btn alt" id="impTeste" style="margin-top:6px">Imprimir teste</button>
+    </div><div><div class="help" style="margin:0 0 6px">Prévia</div><div id="impPrev" class="impprev"></div></div></div>`;
+  }
   if(tab=="cupons"){
     h=`<h2>Cupons de desconto</h2><p class="help">Divulgue o código. O cliente digita no carrinho e o desconto aparece no pedido do WhatsApp.</p>`+(C.cupons.length?C.cupons.map((c,i)=>`<div class="gbox">
      <div class="ghead"><input class="in" data-k="cupons.${i}.codigo" value="${esc(c.codigo)}" aria-label="Código" placeholder="Ex.: BEMVINDO" style="text-transform:uppercase"><select class="in" data-k="cupons.${i}.tipo" aria-label="Tipo de desconto"><option value="pct" ${c.tipo=="pct"?"selected":""}>% de desconto</option><option value="valor" ${c.tipo=="valor"?"selected":""}>R$ de desconto</option><option value="frete" ${c.tipo=="frete"?"selected":""}>Entrega grátis</option></select></div>
@@ -542,6 +559,7 @@ function aRender(){
   }
   P.innerHTML=h;
   if(tab=="pedidos"){if(!liveUnsub)startLive();renderBoard()}
+  if(tab=="impressao")impPrev();
   if(tab=="relatorios"){const b=P.querySelector('[data-rk="hoje"]');b&&b.classList.add("on");loadRel("hoje")}
   if(tab=="clientes")loadCli();
 }
@@ -549,6 +567,7 @@ $("#apanel").addEventListener("input",e=>{
   const el=e.target;
   if(el.dataset.k){setPath(C,el.dataset.k,bindVal(el));dirty();if(el.dataset.k=="loja.cor")document.documentElement.style.setProperty("--red",el.value)}
   if(el.dataset.day!=null){C.horarios[+el.dataset.day]=el.checked?["10:30","14:30"]:null;dirty();aRender()}
+  if(/^impressao\./.test(el.dataset.k||""))impPrev();
   if(el.dataset.k=="loja.pausado"||/^bairros\.\d+\.c$/.test(el.dataset.k||"")||/^cupons\.\d+\.tipo$/.test(el.dataset.k||""))aRender();
 });
 $("#apanel").addEventListener("click",async e=>{
@@ -558,6 +577,7 @@ $("#apanel").addEventListener("click",async e=>{
   if(b.id=="newProd")editProd(-1);
   if(b.id=="newCat"){C.cats.push({id:uid(),n:"Nova categoria",ic:"box"});dirty();aRender()}
   if(b.dataset.delcat!=null){const c=C.cats[+b.dataset.delcat];if(C.produtos.some(p=>p.cat==c.id)){b.textContent="!";b.title="Mova ou apague os itens desta categoria antes";return}C.cats.splice(+b.dataset.delcat,1);dirty();aRender()}
+  if(b.id=="impTeste")printPedido((typeof LIVE!="undefined"&&LIVE[0])||AMOSTRA);
   if(b.id=="newCup"){C.cupons.push({codigo:"",tipo:"pct",valor:10,minimo:0,validade:"",ativo:true});dirty();aRender()}
   if(b.dataset.delcup!=null){if(b.dataset.sure){C.cupons.splice(+b.dataset.delcup,1);dirty();aRender()}else{b.dataset.sure=1;b.textContent="Toque de novo para apagar"}}
   if(b.id=="newB"){C.bairros.push({n:"",t:0});dirty();aRender()}
@@ -769,18 +789,23 @@ async function boardClick(e){
 }
 
 /* --- comanda --- */
-function comandaHtml(p){
-  const e=p.endereco,ln='<div class="cl"></div>';
-  return `<div class="cc"><b>${esc(C.loja.nome)}</b></div><div class="cc big">PEDIDO #${esc(p.n)}</div><div class="cc">${esc(dtf(toD(p.criadoEm)))}</div>
+function comandaHtml(p,coz){
+  const I=C.impressao,e=p.endereco,ln='<div class="cl"></div>',pr=I.precos&&!coz,lines=t=>esc(t).split("\n").map(x=>`<div class="cc">${x}</div>`).join("");
+  return `<div class="via">${coz?'<div class="cc big">*** COZINHA ***</div>':""}<div class="cc big">${esc(C.loja.nome)}</div>${I.topo&&!coz?lines(I.topo):""}<div class="cc big">PEDIDO #${esc(p.n)}</div><div class="cc">${esc(dtf(toD(p.criadoEm)))}</div>
   ${p.quando=="agendar"?`<div class="cc big">AGENDADO: ${esc(p.agendadoTxt)}</div>`:""}${ln}
-  <div class="big">${p.modo=="entrega"?"ENTREGA":"RETIRADA"}</div><div>${esc(p.cliente&&p.cliente.nome)} · ${esc(p.cliente&&p.cliente.tel)}</div>
-  ${e?`<div>${esc(e.rua)}</div><div>${esc(e.bairro)}${e.ref?" · "+esc(e.ref):""}</div>${e.consultar?"<div><b>TAXA DE ENTREGA A CONSULTAR</b></div>":""}`:""}${ln}
-  ${(p.itens||[]).map(i=>`<div class="cr"><span><b>${esc(i.q)}x ${esc(i.nome)}</b></span><span>${brl(i.unit*i.q)}</span></div>${(i.det||[]).map(d=>`<div class="cd">- ${esc(d)}</div>`).join("")}`).join("")}
-  ${p.obs?`${ln}<div><b>OBS:</b> ${esc(p.obs)}</div>`:""}${ln}
-  <div class="cr"><span>Subtotal</span><span>${brl(p.subtotal)}</span></div>${p.taxa?`<div class="cr"><span>Entrega</span><span>${brl(p.taxa)}</span></div>`:""}${p.desconto?`<div class="cr"><span>Desconto ${esc(p.cupom)}</span><span>-${brl(p.desconto)}</span></div>`:""}
-  <div class="cr big"><span>TOTAL</span><span>${brl(p.total)}</span></div><div>Pagamento: ${esc(PAGN[p.pagamento]||p.pagamento)}${p.troco?" · troco p/ "+brl(p.troco):""}</div>`;
+  <div class="big">${p.modo=="entrega"?"ENTREGA":"RETIRADA"}</div><div>${esc(p.cliente&&p.cliente.nome)}${I.tel&&!coz?" · "+esc(p.cliente&&p.cliente.tel):""}</div>
+  ${e&&I.end&&!coz?`<div>${esc(e.rua)}</div><div>${esc(e.bairro)}${e.ref?" · "+esc(e.ref):""}</div>${e.consultar?"<div><b>TAXA DE ENTREGA A CONSULTAR</b></div>":""}`:""}${ln}
+  ${(p.itens||[]).map(i=>`<div class="cr"><span><b>${esc(i.q)}x ${esc(i.nome)}</b></span>${pr?`<span>${brl(i.unit*i.q)}</span>`:""}</div>${(i.det||[]).map(d=>`<div class="cd">- ${esc(d)}</div>`).join("")}`).join("")}
+  ${p.obs&&(I.obs||coz)?`${ln}<div><b>OBS:</b> ${esc(p.obs)}</div>`:""}${ln}
+  ${pr?`<div class="cr"><span>Subtotal</span><span>${brl(p.subtotal)}</span></div>${p.taxa?`<div class="cr"><span>Entrega</span><span>${brl(p.taxa)}</span></div>`:""}${p.desconto?`<div class="cr"><span>Desconto ${esc(p.cupom)}</span><span>-${brl(p.desconto)}</span></div>`:""}
+  <div class="cr big"><span>TOTAL</span><span>${brl(p.total)}</span></div>`:""}${I.pag&&!coz?`<div>Pagamento: ${esc(PAGN[p.pagamento]||p.pagamento)}${p.troco?" · troco p/ "+brl(p.troco):""}</div>`:""}
+  ${I.rodape&&!coz?ln+lines(I.rodape):""}</div>`;
 }
-function printPedido(p){const c=$("#comanda");c.style.width=PR().papel=="58"?"48mm":"72mm";c.innerHTML=comandaHtml(p);setTimeout(()=>{try{window.print()}catch(e){}},50)}
+const comandaTudo=p=>{const I=C.impressao;let h="";for(let i=0;i<Math.max(1,Math.min(3,+I.vias||1));i++)h+=comandaHtml(p,false);if(I.cozinha)h+=comandaHtml(p,true);return h};
+const LETRA={p:"11px",m:"13px",g:"15px"};
+function impPrev(){const b=$("#impPrev");if(!b)return;b.style.fontSize=LETRA[C.impressao.letra]||"13px";b.style.width=PR().papel=="58"?"48mm":"72mm";b.innerHTML=comandaTudo((typeof LIVE!="undefined"&&LIVE[0])||AMOSTRA)}
+const AMOSTRA={n:123,criadoEm:new Date(),quando:"agora",modo:"entrega",cliente:{nome:"Maria Exemplo",tel:"(75) 99999-0000"},endereco:{rua:"Rua das Flores, 10",bairro:"Centro",ref:"Portão azul"},itens:[{nome:"Tradicional Filé de Peito 500g",q:2,unit:24,det:[]},{nome:"Coca-Cola lata 350ml",q:1,unit:6,det:[]}],obs:"Sem pimenta",subtotal:54,taxa:6,desconto:0,total:60,pagamento:"dinheiro",troco:100};
+function printPedido(p){const c=$("#comanda");c.style.width=PR().papel=="58"?"48mm":"72mm";c.style.fontSize=LETRA[C.impressao.letra]||"13px";c.innerHTML=comandaTudo(p);setTimeout(()=>{try{window.print()}catch(e){}},50)}
 
 /* --- relatórios e clientes --- */
 let REL=null,relR=null;
