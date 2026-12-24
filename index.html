@@ -529,8 +529,9 @@ function aRender(){
     <div class="two"><div><label class="f" for="a_imp_letra">Tamanho da letra</label><select class="in" id="a_imp_letra" data-k="impressao.letra"><option value="p" ${I.letra=="p"?"selected":""}>Pequena</option><option value="m" ${I.letra=="m"?"selected":""}>Média</option><option value="g" ${I.letra=="g"?"selected":""}>Grande</option></select></div>
     <div><label class="f" for="a_imp_vias">Vias do cliente</label><select class="in" id="a_imp_vias" data-k="impressao.vias" data-num><option value="1" ${+I.vias==1?"selected":""}>1 via</option><option value="2" ${+I.vias==2?"selected":""}>2 vias</option><option value="3" ${+I.vias==3?"selected":""}>3 vias</option></select></div></div>
     ${ck("cozinha","Imprimir também uma via da cozinha (sem preços, endereço e telefone)")}
-    <p class="help" style="margin-top:10px">Papel (80 ou 58 mm), som e impressão automática ficam na aba Pedidos, porque valem para cada aparelho.</p>
+    <p class="help" style="margin-top:10px">Som e impressão automática ficam na aba Pedidos, porque valem para cada aparelho.</p>
     <button class="btn alt" id="impTeste" style="margin-top:6px">Imprimir teste</button>
+    ${qzBox()}
     </div><div><div class="help" style="margin:0 0 6px">Prévia</div><div id="impPrev" class="impprev"></div></div></div>`;
   }
   if(tab=="cupons"){
@@ -806,7 +807,7 @@ const comandaTudo=p=>{const I=C.impressao;let h="";for(let i=0;i<Math.max(1,Math
 const LETRA={p:"11px",m:"13px",g:"15px"};
 function impPrev(){const b=$("#impPrev");if(!b)return;b.style.fontSize=LETRA[C.impressao.letra]||"13px";b.style.width=PR().papel=="58"?"48mm":"72mm";b.innerHTML=comandaTudo((typeof LIVE!="undefined"&&LIVE[0])||AMOSTRA)}
 const AMOSTRA={n:123,criadoEm:new Date(),quando:"agora",modo:"entrega",cliente:{nome:"Maria Exemplo",tel:"(75) 99999-0000"},endereco:{rua:"Rua das Flores, 10",bairro:"Centro",ref:"Portão azul"},itens:[{nome:"Tradicional Filé de Peito 500g",q:2,unit:24,det:[]},{nome:"Coca-Cola lata 350ml",q:1,unit:6,det:[]}],obs:"Sem pimenta",subtotal:54,taxa:6,desconto:0,total:60,pagamento:"dinheiro",troco:100};
-function printPedido(p){const c=$("#comanda"),pap=PR().papel=="58"?58:80;c.style.width=(pap-8)+"mm";c.style.fontSize=LETRA[C.impressao.letra]||"13px";c.innerHTML=comandaTudo(p);
+function printNav(p){const c=$("#comanda"),pap=PR().papel=="58"?58:80;c.style.width=(pap-8)+"mm";c.style.fontSize=LETRA[C.impressao.letra]||"13px";c.innerHTML=comandaTudo(p);
   /* mede cada via e cria uma página do tamanho exato, para a impressora não puxar papel em branco */
   c.style.cssText+=";display:block;position:fixed;left:-9999px;top:0";let mx=0;
   const css=[...c.querySelectorAll(".via")].map((v,i)=>{v.style.page="via"+i;const mm=Math.ceil(v.getBoundingClientRect().height*25.4/96)+10;mx=Math.max(mx,mm);return `@page via${i}{size:${pap}mm ${mm}mm;margin:3mm 0 4mm 0}`}).join("");
@@ -814,6 +815,72 @@ function printPedido(p){const c=$("#comanda"),pap=PR().papel=="58"?58:80;c.style
   let st=$("#pgsz");if(!st){st=document.createElement("style");st.id="pgsz";document.head.appendChild(st)}
   st.textContent=`@media print{@page{size:${pap}mm ${mx}mm;margin:3mm 0 4mm 0}${css}}`;
   setTimeout(()=>{try{window.print()}catch(e){}},50)}
+function printPedido(p){if(QZC().on){qzPrint(p).catch(e=>{console.warn(e);toastMsg("QZ Tray: "+(e&&e.message||e)+" — abrindo a impressão do Chrome");printNav(p)})}else printNav(p)}
+/* --- impressão direta pelo QZ Tray (texto ESC/POS, sem janela do navegador) --- */
+const QZD={on:false,printer:"",ac:"remover",corte:true,cert:"",key:""};
+const QZC=()=>Object.assign({},QZD,ls.get("mx_qz",{}));
+const qzSave=o=>ls.set("mx_qz",Object.assign(QZC(),o));
+let qzLib=null,qzSecOk=false;
+function qzLoad(){if(window.qz)return Promise.resolve();if(qzLib)return qzLib;qzLib=new Promise((ok,er)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/qz-tray@2.3.0/qz-tray.js";s.onload=ok;s.onerror=()=>{qzLib=null;er(new Error("Não consegui baixar o módulo do QZ Tray (sem internet?)"))};document.head.appendChild(s)});return qzLib}
+const b64ToBuf=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+function derLen(n){if(n<128)return[n];const a=[];while(n){a.unshift(n&255);n>>=8}return[128|a.length,...a]}
+function pemToPkcs8(pem){const body=pem.replace(/-----[^-]+-----/g,"").replace(/\s+/g,"");let der=b64ToBuf(body);
+  if(/BEGIN RSA PRIVATE KEY/.test(pem)){/* PKCS#1 -> PKCS#8 */const alg=[0x30,0x0d,0x06,0x09,0x2a,0x86,0x48,0x86,0xf7,0x0d,0x01,0x01,0x01,0x05,0x00];const oct=[0x04,...derLen(der.length)];const inner=[0x02,0x01,0x00,...alg,...oct];const tot=inner.length+der.length;const out=new Uint8Array([0x30,...derLen(tot),...inner,...der]);return out}
+  return der}
+let qzKeyObj=null,qzKeyPem="";
+async function qzSign(data){const c=QZC();if(!c.key)return "";if(!qzKeyObj||qzKeyPem!=c.key){qzKeyObj=await crypto.subtle.importKey("pkcs8",pemToPkcs8(c.key),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-512"},false,["sign"]);qzKeyPem=c.key}
+  const sig=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",qzKeyObj,new TextEncoder().encode(data));let s="";new Uint8Array(sig).forEach(b=>s+=String.fromCharCode(b));return btoa(s)}
+function qzSecurity(){if(qzSecOk)return;qzSecOk=true;
+  qz.security.setCertificatePromise((ok)=>ok(QZC().cert||""));
+  qz.security.setSignatureAlgorithm("SHA512");
+  qz.security.setSignaturePromise(d=>(ok,er)=>{qzSign(d).then(ok).catch(e=>{console.warn(e);ok("")})})}
+async function qzConnect(){await qzLoad();qzSecurity();if(!qz.websocket.isActive()){await qz.websocket.connect({retries:2,delay:1})}}
+const semAc=t=>String(t==null?"":t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\x20-\x7e\n]/g,"");
+function comandaTexto(p,coz){
+  const I=C.impressao,cf=QZC(),W=PR().papel=="58"?32:48,e=p.endereco,pr=I.precos&&!coz,ES="\x1B",GS="\x1D";
+  const tx=s=>{s=String(s==null?"":s).replace(/[\u00a0\u202f]/g," ");return cf.ac=="remover"?semAc(s):s};
+  const wrap=(s,w=W)=>{const out=[];String(s).split("\n").forEach(l=>{let r=l;while(r.length>w){let k=r.lastIndexOf(" ",w);if(k<w*.5)k=w;out.push(r.slice(0,k));r=r.slice(k).replace(/^ /,"")}out.push(r)});return out};
+  const ctr=s=>wrap(tx(s)).map(l=>" ".repeat(Math.max(0,Math.floor((W-l.length)/2)))+l).join("\n")+"\n";
+  const lr=(a,b)=>{a=tx(a);b=tx(b);const ls_=wrap(a,W-b.length-1);const last=ls_.pop();return ls_.map(x=>x+"\n").join("")+last+" ".repeat(Math.max(1,W-last.length-b.length))+b+"\n"};
+  const ln="-".repeat(W)+"\n",B1=ES+"E\x01",B0=ES+"E\x00",BIG=GS+"!\x11",NOR=GS+"!"+(I.letra=="g"?"\x01":"\x00");
+  const bigc=s=>BIG+B1+wrap(tx(s),W/2).map(l=>" ".repeat(Math.max(0,Math.floor((W/2-l.length)/2)))+l).join("\n")+"\n"+B0+NOR;
+  let o=ES+"@"+(cf.ac=="cp850"?ES+"t\x02":cf.ac=="cp860"?ES+"t\x03":"")+ES+"a\x00"+(I.letra=="p"?ES+"M\x01":ES+"M\x00")+NOR;
+  if(coz)o+=bigc("COZINHA");
+  o+=B1+ctr(C.loja.nome)+B0;if(I.topo&&!coz)o+=ctr(I.topo);
+  o+=bigc("PEDIDO #"+p.n)+ctr(dtf(toD(p.criadoEm)));
+  if(p.quando=="agendar")o+=B1+ctr("AGENDADO: "+p.agendadoTxt)+B0;
+  o+=ln+BIG+B1+(p.modo=="entrega"?"ENTREGA":"RETIRADA")+"\n"+B0+NOR;
+  o+=wrap(tx((p.cliente&&p.cliente.nome||"")+(I.tel&&!coz&&p.cliente&&p.cliente.tel?" - "+p.cliente.tel:""))).join("\n")+"\n";
+  if(e&&I.end&&!coz){o+=wrap(tx(e.rua)).join("\n")+"\n"+wrap(tx(e.bairro+(e.ref?" - "+e.ref:""))).join("\n")+"\n";if(e.consultar)o+=B1+"TAXA DE ENTREGA A CONSULTAR\n"+B0}
+  o+=ln;(p.itens||[]).forEach(i=>{const t=i.q+"x "+i.nome;o+=B1+(pr?lr(t,brl(i.unit*i.q)):wrap(tx(t)).join("\n")+"\n")+B0;(i.det||[]).forEach(d=>o+=wrap("  - "+tx(d)).join("\n")+"\n")});
+  if(p.obs&&(I.obs||coz))o+=ln+B1+"OBS: "+B0+wrap(tx(p.obs)).join("\n")+"\n";
+  o+=ln;if(pr){o+=lr("Subtotal",brl(p.subtotal));if(p.taxa)o+=lr("Entrega",brl(p.taxa));if(p.desconto)o+=lr("Desconto "+(p.cupom||""),"-"+brl(p.desconto));o+=B1+GS+"!\x01"+lr("TOTAL",brl(p.total))+NOR+B0}
+  if(I.pag&&!coz)o+=wrap(tx("Pagamento: "+(PAGN[p.pagamento]||p.pagamento||"")+(p.troco?" - troco p/ "+brl(p.troco):""))).join("\n")+"\n";
+  if(I.rodape&&!coz)o+=ln+ctr(I.rodape);
+  o+=ES+"d\x04"+(cf.corte?GS+"V\x41\x03":"");return o}
+async function qzPrint(p){const cf=QZC();if(!cf.printer)throw new Error("Escolha a impressora na aba Impressão");await qzConnect();
+  const I=C.impressao,parts=[];for(let i=0;i<Math.max(1,Math.min(3,+I.vias||1));i++)parts.push(comandaTexto(p,false));if(I.cozinha)parts.push(comandaTexto(p,true));
+  const cfg=qz.configs.create(cf.printer,{encoding:cf.ac=="cp860"?"Cp860":cf.ac=="cp850"?"Cp850":"ISO-8859-1"});
+  await qz.print(cfg,parts.map(d=>({type:"raw",format:"command",flavor:"plain",data:d})))}
+function qzBox(){const c=QZC(),pr=PR();return `<div class="qzb" style="margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:12px">
+  <h3 style="font-size:19px;margin:0 0 4px">Impressão direta (QZ Tray) neste computador</h3>
+  <p class="help">Com o programa QZ Tray aberto, a comanda vai direto para a impressora térmica, sem a janela do Chrome, do tamanho certo e com corte no final. Estas opções valem só para este computador.</p>
+  <label class="sw"><input type="checkbox" id="qzOn" ${c.on?"checked":""}> Usar o QZ Tray para imprimir</label>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0"><button class="btn alt" id="qzCon">Conectar e buscar impressoras</button><span id="qzSt" class="help" style="margin:0">${c.printer?"Impressora: "+esc(c.printer):"Nenhuma impressora escolhida"}</span></div>
+  <label class="f" for="qzPr">Impressora</label><select class="in" id="qzPr">${c.printer?`<option>${esc(c.printer)}</option>`:'<option value="">Toque em "Conectar" acima</option>'}</select>
+  <div class="two"><div><label class="f" for="qzPap">Largura do papel</label><select class="in" id="qzPap"><option value="80" ${pr.papel!="58"?"selected":""}>80 mm</option><option value="58" ${pr.papel=="58"?"selected":""}>58 mm</option></select></div>
+  <div><label class="f" for="qzAc">Acentos (ç, ã, é)</label><select class="in" id="qzAc"><option value="remover" ${c.ac=="remover"?"selected":""}>Tirar acentos (mais seguro)</option><option value="cp850" ${c.ac=="cp850"?"selected":""}>Com acentos (CP850)</option><option value="cp860" ${c.ac=="cp860"?"selected":""}>Com acentos (CP860)</option></select></div></div>
+  <label class="sw"><input type="checkbox" id="qzCut" ${c.corte?"checked":""}> Cortar o papel no fim de cada via</label>
+  <label class="f" for="qzFiles">Chave do QZ Tray, para não pedir "Permitir" toda vez (opcional)</label>
+  <input class="in" type="file" id="qzFiles" multiple accept=".txt,.pem,.crt,.key">
+  <p class="help" id="qzKeySt">${c.cert&&c.key?"Chave instalada neste computador.":"Sem chave: o QZ Tray vai pedir para clicar em Permitir."} Selecione juntos os 2 arquivos da pasta <b>QZ Tray Demo Cert</b> (digital-certificate.txt e private-key.pem).</p>
+  ${c.cert||c.key?'<button class="btn alt" id="qzRmKey">Remover chave</button>':""}
+</div>`}
+async function qzBuscar(){const st=$("#qzSt");st.textContent="Conectando ao QZ Tray…";try{await qzConnect();const l=await qz.printers.find();const c=QZC();let def="";try{def=await qz.printers.getDefault()}catch(e){}
+  const sel=c.printer||l.find(n=>/pos|80|58|term|thermal|zjiang|xprinter|elgin|bematech|epson/i.test(n))||def||l[0]||"";
+  $("#qzPr").innerHTML=l.map(n=>`<option ${n==sel?"selected":""}>${esc(n)}</option>`).join("");if(sel)qzSave({printer:sel});st.textContent="Conectado · "+l.length+" impressora(s) encontrada(s)"}
+  catch(e){st.textContent="Não conectou: abra o programa QZ Tray neste computador e tente de novo. Se o Chrome perguntar sobre acesso a dispositivos da rede local, toque em Permitir."}}
+
 
 /* --- relatórios e clientes --- */
 let REL=null,relR=null;
@@ -888,10 +955,18 @@ $("#apanel").addEventListener("change",e=>{
   const t=e.target,pr=PR();
   if(t.id=="pSom"){pr.som=t.checked;ls.set("mx_print",pr);if(t.checked)beep()}
   if(t.id=="pAuto"){pr.auto=t.checked;ls.set("mx_print",pr)}
-  if(t.id=="pPap"){pr.papel=t.value;ls.set("mx_print",pr)}
+  if(t.id=="pPap"||t.id=="qzPap"){pr.papel=t.value;ls.set("mx_print",pr);if(t.id=="qzPap")impPrev()}
+  if(t.id=="qzOn"){qzSave({on:t.checked});if(t.checked&&!QZC().printer)qzBuscar()}
+  if(t.id=="qzPr")qzSave({printer:t.value});
+  if(t.id=="qzAc")qzSave({ac:t.value});
+  if(t.id=="qzCut")qzSave({corte:t.checked});
+  if(t.id=="qzFiles"&&t.files.length){Promise.all([...t.files].map(f=>f.text())).then(ts=>{let cert="",key="";ts.forEach(x=>{if(/PRIVATE KEY/.test(x))key=x.trim();else if(/BEGIN CERTIFICATE/.test(x))cert=x.trim()});
+    if(!cert||!key){$("#qzKeySt").textContent="Faltou um arquivo: selecione os dois juntos (digital-certificate.txt e private-key.pem).";return}
+    qzSave({cert,key});qzKeyObj=null;const done=()=>{toastMsg("Chave do QZ Tray instalada. Na próxima impressão, marque \"Lembrar\" e clique em Permitir.");aRender()};
+    if(window.qz&&qz.websocket.isActive())qz.websocket.disconnect().then(done,done);else done()})}
   if((t.id=="upLogo"||t.id=="upBanner")&&t.files[0]){const big=t.id=="upBanner",img=new Image();img.onload=()=>{const sc=Math.min(1,(big?1000:256)/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);C.loja[big?"banner":"logo"]=cv.toDataURL("image/jpeg",.8);URL.revokeObjectURL(img.src);dirty();aRender();renderLoja()};img.src=URL.createObjectURL(t.files[0])}
 });
-$("#apanel").addEventListener("click",e=>{if(e.target.closest("#board"))boardClick(e);const id=e.target.id;if(id=="rmLogo"||id=="rmBanner"){C.loja[id=="rmLogo"?"logo":"banner"]="";dirty();aRender();renderLoja()}});
+$("#apanel").addEventListener("click",e=>{if(e.target.closest("#board"))boardClick(e);const id=e.target.id;if(id=="qzCon")qzBuscar();if(id=="qzRmKey"){qzSave({cert:"",key:""});qzKeyObj=null;aRender()}if(id=="rmLogo"||id=="rmBanner"){C.loja[id=="rmLogo"?"logo":"banner"]="";dirty();aRender();renderLoja()}});
 $("#sair").onclick=async()=>{if(fauth)await fauth.signOut()};
 
 async function salvarFB(m){
