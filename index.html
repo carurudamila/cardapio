@@ -229,6 +229,11 @@ textarea.in{min-height:70px;resize:vertical}
 
 <div id="toast" class="toast" role="status" hidden></div>
 <dialog id="dOk"><div class="sh"><div class="shh"><h2 id="okT">Pedido recebido!</h2><button class="x" data-close aria-label="Fechar">×</button></div><div class="shb"><p id="okP"></p></div><div class="shf"><a class="go wa" id="okWa" href="#" target="_blank" rel="noopener"><span>Enviar confirmação no WhatsApp</span></a></div></div></dialog>
+<dialog id="dAj"><div class="sh">
+ <div class="shh"><h2 id="ajT">Ajustar pedido</h2><button class="x" data-close aria-label="Fechar">×</button></div>
+ <div class="shb" id="ajBody"></div>
+ <div class="shf"><button class="btn alt" data-close>Cancelar</button><button class="go" id="ajSave"><span>Salvar ajustes</span></button></div>
+</div></dialog>
 <div id="comanda"></div>
 <style>
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;background:var(--ok);color:#fff;font-weight:800;padding:12px 20px;border-radius:99px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
@@ -249,6 +254,7 @@ textarea.in{min-height:70px;resize:vertical}
 .tb{width:100%;border-collapse:collapse;font-size:14px}.tb th,.tb td{text-align:start;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.tb td small{display:block;color:var(--mute)}.tb .small{min-height:36px;padding:4px 10px;text-decoration:none;color:var(--ink)}
 .chips .small{background:var(--card)}
 #comanda{display:none}
+.ajd{color:#1a7f37;font-weight:700}.aja{color:#b42318;font-weight:700}
 .impg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}@media(max-width:700px){.impg{grid-template-columns:minmax(0,1fr)}}
 .impprev{background:#fff;color:#000;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.35;max-width:100%;overflow:auto;box-shadow:0 4px 14px rgba(0,0,0,.08)}.impprev .cc{text-align:center}.impprev .big{font-size:1.2em;font-weight:800}.impprev .cl{border-top:1px dashed #000;margin:6px 0}.impprev .cr{display:flex;justify-content:space-between;gap:8px}.impprev .cr>span:last-child{flex-shrink:0;white-space:nowrap}.impprev .cd{padding-left:10px}.impprev .via+.via{border-top:3px double #999;margin-top:14px;padding-top:10px}
 #comanda{color:#000;background:#fff;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}#comanda .cc{text-align:center}#comanda .big{font-size:1.2em;font-weight:800}#comanda .cl{border-top:1px dashed #000;margin:6px 0}#comanda .cr{display:flex;justify-content:space-between;gap:8px}#comanda .cr>span:last-child{flex-shrink:0;white-space:nowrap}#comanda .cd{padding-left:10px}#comanda .via{overflow:hidden}#comanda .via+.via{break-before:page;page-break-before:always}
@@ -279,7 +285,7 @@ const thumb=(p,ic)=>{const f=safeImg(p.foto);return f?`<img src="${f}" alt="">`:
 
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-const norm=c=>{c.loja.agend=Object.assign({ativo:false,so:false,antMin:60,dias:3,intervalo:30},c.loja.agend||{});c.cupons=Array.isArray(c.cupons)?c.cupons:[];c.impressao=Object.assign({topo:"",rodape:"Obrigado pela preferência!",tel:true,end:true,precos:true,obs:true,pag:true,letra:"m",vias:1,cozinha:false},c.impressao||{});return c};
+const norm=c=>{c.loja.agend=Object.assign({ativo:false,so:false,antMin:60,dias:3,intervalo:30},c.loja.agend||{});c.cupons=Array.isArray(c.cupons)?c.cupons:[];{const P={pix:{on:true,nome:"Pix",aj:0},dinheiro:{on:true,nome:"Dinheiro",aj:0},cartao:{on:false,nome:"Cartão",aj:0}},cp=c.pagamentos||{};c.pagamentos={};for(const k in P)c.pagamentos[k]=Object.assign({},P[k],cp[k]||{})}c.impressao=Object.assign({topo:"",rodape:"Obrigado pela preferência!",tel:true,end:true,precos:true,obs:true,pag:true,letra:"m",vias:1,cozinha:false},c.impressao||{});return c};
 let C=norm(clone(DEFAULT));
 let pub=JSON.stringify(C);
 
@@ -403,19 +409,28 @@ const F=["fNome","fTel","fEnd","fRef","fPag"];
 const bSel=()=>modo=="entrega"&&$("#fBairro").value!==""?C.bairros[+$("#fBairro").value]:null;
 const consultar=()=>!!(bSel()&&bSel().c);
 const taxa=()=>{const b=bSel();return b&&!b.c?+b.t||0:0};
+/* --- formas de pagamento e ajustes (desconto/acréscimo) --- */
+const r2=v=>Math.round(v*100)/100;
+const pagNome=k=>(C.pagamentos&&C.pagamentos[k]&&C.pagamentos[k].nome)||PAGN[k]||k||"";
+const pagAtivos=()=>{const a=Object.keys(C.pagamentos).filter(k=>C.pagamentos[k].on);return a.length?a:["pix"]};
+const somaAj=p=>(p.ajustes||[]).reduce((s,a)=>s+(+a.v||0),0);
+const ajTxt=a=>(a.v<0?"Desconto":"Acréscimo")+(a.m?" ("+a.m+")":"");
+function ajPag(){const pg=$("#fPag").value,m=C.pagamentos[pg];if(!m||!+m.aj)return null;const v=r2((sub()-desc())*(+m.aj)/100);return v?{v,m:pagNome(pg)+" "+(m.aj>0?"+":"")+String(m.aj).replace(".",",")+"%"}:null}
+function renderPag(){const el=$("#fPag"),ks=pagAtivos(),sig=ks.map(k=>k+C.pagamentos[k].nome+C.pagamentos[k].aj).join("|");if(el.dataset.sig==sig)return;const cur=el.value;el.dataset.sig=sig;
+  el.innerHTML=ks.map(k=>{const a=+C.pagamentos[k].aj;return `<option value="${k}">${esc(pagNome(k))}${a<0?` (${String(-a).replace(".",",")}% de desconto)`:a>0?` (+${String(a).replace(".",",")}%)`:""}</option>`}).join("");el.value=ks.includes(cur)?cur:ks[0]}
 function renderCart(){
   $("#cLines").innerHTML=cart.length?cart.map((l,i)=>`<div class="line"><div><b>${l.q}× ${esc(l.nome)}</b>${l.det.map(([a,b])=>`<small>${esc(a)}: ${esc(b)}</small>`).join("")}<div class="acts"><button data-a="m" data-i="${i}" aria-label="Menos">−</button><button data-a="p" data-i="${i}" aria-label="Mais">+</button><button data-a="r" data-i="${i}">Remover</button></div></div><span class="price">${brl(l.unit*l.q)}</span></div>`).join(""):"<p>Seu carrinho está vazio.</p>";
   document.querySelectorAll("#modo button").forEach(b=>b.classList.toggle("on",b.dataset.m==modo));
   $("#entFields").hidden=modo!="entrega"; $("#retInfo").hidden=modo=="entrega";
-  const pg=$("#fPag").value; $("#pixBox").hidden=pg!="pix"||!C.loja.pix; $("#trocoBox").hidden=pg!="dinheiro";
+  renderPag();const pg=$("#fPag").value; $("#pixBox").hidden=pg!="pix"||!C.loja.pix; $("#trocoBox").hidden=pg!="dinheiro";
   const A=C.loja.agend; if(!A.ativo)quando="agora"; else if(A.so)quando="agendar";
   $("#qBox").hidden=!A.ativo; $("#quando").hidden=!!A.so;
   document.querySelectorAll("#quando button").forEach(b=>b.classList.toggle("on",b.dataset.q==quando));
   $("#agBox").hidden=quando!="agendar"; if(quando=="agendar")fillSlots();
   const s=sub(),t=taxa(),ci=cupomInfo(),dc=desc();
   $("#cupMsg").textContent=ci?(ci.erro||"Cupom "+ci.c.codigo.toUpperCase()+" aplicado: "+ci.txt+"."):"";
-  $("#cTot").innerHTML=`<div><span>Subtotal</span><span>${brl(s)}</span></div>${modo=="entrega"?`<div><span>Taxa de entrega</span><span>${$("#fBairro").value===""?"selecione o bairro":consultar()?"a consultar":brl(t)}</span></div>`:""}${dc?`<div><span>Desconto</span><span>− ${brl(dc)}</span></div>`:""}<div class="big"><span>Total${consultar()?" + entrega":""}</span><span>${brl(s+t-dc)}</span></div>`;
-  $("#sendT").textContent=brl(s+t-dc);
+  $("#cTot").innerHTML=`<div><span>Subtotal</span><span>${brl(s)}</span></div>${modo=="entrega"?`<div><span>Taxa de entrega</span><span>${$("#fBairro").value===""?"selecione o bairro":consultar()?"a consultar":brl(t)}</span></div>`:""}${dc?`<div><span>Desconto</span><span>− ${brl(dc)}</span></div>`:""}${(()=>{const a=ajPag();return a?`<div><span>${a.v<0?"Desconto":"Acréscimo"} ${esc(a.m)}</span><span>${a.v<0?"− ":"+ "}${brl(Math.abs(a.v))}</span></div>`:""})()}<div class="big"><span>Total${consultar()?" + entrega":""}</span><span>${brl(s+t-dc+((ajPag()||{}).v||0))}</span></div>`;
+  $("#sendT").textContent=brl(s+t-dc+((ajPag()||{}).v||0));
   const fechadoAgora=quando=="agora"&&!ST.aberto;
   $("#closedMsg").hidden=!fechadoAgora&&!C.loja.pausado; $("#closedMsg").textContent=C.loja.pausado?"A loja não está recebendo pedidos no momento.":ST.txt+". "+(A.ativo?"Toque em Agendar para escolher dia e horário.":C.loja.aceitarFechado?"Você pode enviar e o pedido será preparado quando abrirmos.":"Volte no horário de funcionamento.");
   updLink();
@@ -435,11 +450,11 @@ function msg(n){
   const s=sub(),t=taxa(),ci=cupomInfo(),dc=desc(),L=[n?`*Pedido #${n} · ${C.loja.nome}*`:`*Novo pedido · ${C.loja.nome}*`,""];
   if(quando=="agendar"&&slotTxt())L.push(`*AGENDADO para ${slotTxt()}*`,"");
   cart.forEach(l=>{L.push(`*${l.q}x ${l.nome}* · ${brl(l.unit*l.q)}`);l.det.forEach(([a,b])=>L.push(`   - ${a}: ${b}`))});
-  L.push("",`Subtotal: ${brl(s)}`); if(modo=="entrega") L.push(`Entrega: ${consultar()?"a consultar":brl(t)}`); if(dc) L.push(`Cupom ${ci.c.codigo.toUpperCase()}: − ${brl(dc)}`); L.push(`*Total: ${brl(s+t-dc)}*`+(consultar()?" + entrega":""),"");
+  L.push("",`Subtotal: ${brl(s)}`); if(modo=="entrega") L.push(`Entrega: ${consultar()?"a consultar":brl(t)}`); if(dc) L.push(`Cupom ${ci.c.codigo.toUpperCase()}: − ${brl(dc)}`); const aj=ajPag(); if(aj) L.push(`${aj.v<0?"Desconto":"Acréscimo"} ${aj.m}: ${aj.v<0?"−":"+"} ${brl(Math.abs(aj.v))}`); L.push(`*Total: ${brl(s+t-dc+(aj?aj.v:0))}*`+(consultar()?" + entrega":""),"");
   L.push(modo=="entrega"?"*ENTREGA*":"*RETIRADA NO LOCAL*",`Cliente: ${$("#fNome").value.trim()}`,`Telefone: ${$("#fTel").value.trim()}`);
   if(modo=="entrega"){L.push(`Endereço: ${$("#fEnd").value.trim()}`);if($("#fBairro").value!=="")L.push(`Bairro: ${C.bairros[+$("#fBairro").value].n}`);if($("#fRef").value.trim())L.push(`Referência: ${$("#fRef").value.trim()}`)}
   const pg=$("#fPag").value;
-  L.push(`Pagamento: ${pg=="pix"?"Pix (envio o comprovante)":pg=="cartao"?"Cartão na entrega/retirada":"Dinheiro"}`);
+  L.push(`Pagamento: ${pg=="pix"?pagNome(pg)+" (envio o comprovante)":pg=="cartao"?pagNome(pg)+" na entrega/retirada":pagNome(pg)}`);
   if(pg=="dinheiro"){const tr=num($("#fTroco").value);L.push(tr>0?`Troco para: ${brl(tr)}`:"Sem troco")}
   if($("#fObs").value.trim()) L.push(`Obs.: ${$("#fObs").value.trim()}`);
   return L.join("\n");
@@ -461,7 +476,7 @@ $("#copyPix").onclick=async()=>{try{await navigator.clipboard.writeText(C.loja.p
 $("#openCart").onclick=()=>{renderCart();$("#dCart").showModal()};
 
 /* ================= PAINEL ================= */
-const TABS=[["pedidos","Pedidos"],["relatorios","Relatórios"],["clientes","Clientes"],["dia","Hoje"],["cardapio","Cardápio"],["loja","Dados da loja"],["horarios","Horários"],["agenda","Agendamento"],["bairros","Entrega"],["cupons","Cupons"],["impressao","Impressão"],["publicar",window.FIREBASE_CONFIG?"Salvar":"Publicar"]];
+const TABS=[["pedidos","Pedidos"],["relatorios","Relatórios"],["clientes","Clientes"],["dia","Hoje"],["cardapio","Cardápio"],["loja","Dados da loja"],["horarios","Horários"],["agenda","Agendamento"],["bairros","Entrega"],["pagamento","Pagamento"],["cupons","Cupons"],["impressao","Impressão"],["publicar",window.FIREBASE_CONFIG?"Salvar":"Publicar"]];
 let tab="pedidos";
 const setPath=(o,path,v)=>{const k=path.split(".");let x=o;for(let i=0;i<k.length-1;i++)x=x[isNaN(k[i])?k[i]:+k[i]];const last=k[k.length-1];x[isNaN(last)?last:+last]=v};
 function dirty(){const d=JSON.stringify(C)!==pub;$("#dirty").hidden=!d;ls.set("mx_draft",d?C:null)}
@@ -540,6 +555,14 @@ function aRender(){
      <div class="gnums" style="grid-template-columns:1fr 1fr 1fr">${c.tipo!="frete"?`<div><label class="f">${c.tipo=="pct"?"Desconto (%)":"Desconto (R$)"}</label><input class="in" data-k="cupons.${i}.valor" data-num inputmode="decimal" value="${esc(c.valor)}"></div>`:"<div></div>"}<div><label class="f">Pedido mínimo (R$)</label><input class="in" data-k="cupons.${i}.minimo" data-num inputmode="decimal" value="${esc(c.minimo||0)}"></div><div><label class="f">Válido até</label><input class="in" type="date" data-k="cupons.${i}.validade" value="${esc(c.validade||"")}"></div></div>
      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><label class="sw" style="margin:8px 0"><input type="checkbox" data-k="cupons.${i}.ativo" ${c.ativo!==false?"checked":""}> Ativo</label><button class="small" data-delcup="${i}" style="color:var(--red2)">Apagar cupom</button></div>
     </div>`).join(""):'<p class="help">Nenhum cupom ainda.</p>')+`<button class="btn" id="newCup">+ Novo cupom</button>`;
+  }
+  if(tab=="pagamento"){
+    h=`<h2>Formas de pagamento</h2><p class="help">Ligue só as formas que a loja aceita. No ajuste, use número negativo para desconto (ex.: -5 dá 5% de desconto) e positivo para acréscimo (ex.: 3). Ele vale sobre os itens, sem a taxa de entrega. Depois toque em Salvar.</p>
+    ${Object.keys(C.pagamentos).map(k=>{const m=C.pagamentos[k];return `<div class="card" style="padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:12px">
+      <label class="sw"><input type="checkbox" data-k="pagamentos.${k}.on" ${m.on?"checked":""}> Aceitar <b>${esc(PAGN[k])}</b></label>
+      <div class="two"><div><label class="f" for="pg_${k}_n">Nome no cardápio</label><input class="in" id="pg_${k}_n" data-k="pagamentos.${k}.nome" value="${esc(m.nome)}"></div>
+      <div><label class="f" for="pg_${k}_a">Desconto (−) ou acréscimo (+) em %</label><input class="in" id="pg_${k}_a" data-k="pagamentos.${k}.aj" data-num inputmode="decimal" value="${+m.aj||0}"></div></div></div>`}).join("")}
+    <p class="help">Para dar desconto ou cobrar a mais num pedido específico, use o botão <b>Ajustar</b> no pedido, na aba Pedidos.</p>`;
   }
   if(tab=="bairros"){
     h=`<h2>Bairros e taxas de entrega</h2><p class="help">Marque “a consultar” para bairros cuja taxa você combina com o cliente.</p>`+C.bairros.map((b,i)=>`<div class="gbox" style="padding:8px 10px"><div class="rowx" style="margin:0"><input class="in" data-k="bairros.${i}.n" value="${esc(b.n)}" aria-label="Bairro"><input class="in" data-k="bairros.${i}.t" data-num inputmode="decimal" value="${esc(b.t)}" aria-label="Taxa em reais" ${b.c?"disabled":""}><button class="del" data-delb="${i}" aria-label="Apagar bairro">×</button></div><label class="sw" style="margin:6px 0 0;min-height:40px;padding:6px 10px"><input type="checkbox" data-k="bairros.${i}.c" ${b.c?"checked":""}> Taxa a consultar</label></div>`).join("")+`<button class="btn alt" id="newB">+ Novo bairro</button>`;
@@ -687,8 +710,8 @@ function pedidoObj(){
     cliente:{nome:$("#fNome").value.trim(),tel:$("#fTel").value.trim()},
     endereco:modo=="entrega"?{rua:$("#fEnd").value.trim(),bairro:bi!==""?C.bairros[+bi].n:"",ref:$("#fRef").value.trim(),consultar:consultar()}:null,
     itens:cart.map(l=>({nome:l.nome,q:l.q,unit:l.unit,det:l.det.map(d=>d[0]+": "+d[1])})),
-    subtotal:sub(),taxa:taxa(),desconto:dc,cupom:dc?ci.c.codigo.toUpperCase():"",total:Math.round((sub()+taxa()-dc)*100)/100,
-    pagamento:pg,troco:pg=="dinheiro"?num($("#fTroco").value):0,obs:$("#fObs").value.trim()};
+    subtotal:sub(),taxa:taxa(),desconto:dc,cupom:dc?ci.c.codigo.toUpperCase():"",total:r2(sub()+taxa()-dc+((ajPag()||{}).v||0)),
+    pagamento:pg,troco:pg=="dinheiro"?num($("#fTroco").value):0,obs:$("#fObs").value.trim(),...(ajPag()?{ajustes:[ajPag()]}:{})};
 }
 async function salvarPedido(o){
   const cref=db.doc("contadores/pedidos"),ref=db.collection("pedidos").doc();
@@ -730,6 +753,7 @@ const src={
     if(db){const s=await db.collection("pedidos").where("criadoEm",">=",a).where("criadoEm","<",b).get();return s.docs.map(d=>({id:d.id,...d.data()}))}
     DEMO=DEMO||demoGen();return DEMO.filter(p=>{const t=toD(p.criadoEm);return t>=a&&t<b});
   },
+  async update(p,d){if(db)await db.collection("pedidos").doc(p.id).update({...d,atualizadoEm:TS()});else{Object.assign(p,d);demoCb&&demoCb()}},
   async status(p,st){if(db)await db.collection("pedidos").doc(p.id).update({status:st,atualizadoEm:TS()});else{p.status=st;demoCb&&demoCb()}}
 };
 
@@ -769,8 +793,8 @@ function cardHtml(p){
    ${e?`<div class="kad">${esc(e.rua)}${e.ref?" · "+esc(e.ref):""}</div>`:""}
    <ul>${(p.itens||[]).map(i=>`<li><b>${esc(i.q)}×</b> ${esc(i.nome)}${(i.det||[]).map(d=>`<small>${esc(d)}</small>`).join("")}</li>`).join("")}</ul>
    ${p.obs?`<div class="kob">Obs.: ${esc(p.obs)}</div>`:""}
-   <div class="kt"><b>${brl(p.total)}</b> · ${esc(PAGN[p.pagamento]||p.pagamento)}${p.troco?" · troco p/ "+brl(p.troco):""}${p.cupom?" · cupom "+esc(p.cupom):""}</div>
-   <div class="ka"><button class="btn" data-adv>${nextLbl(p)}</button><button class="small" data-prt>Imprimir</button><a class="small" href="${waCliente(p)}" target="_blank" rel="noopener">WhatsApp</a><button class="small cx" data-cx>Cancelar</button></div>
+   <div class="kt"><b>${brl(p.total)}</b> · ${esc(pagNome(p.pagamento))}${p.troco?" · troco p/ "+brl(p.troco):""}${p.cupom?" · cupom "+esc(p.cupom):""}${(p.ajustes||[]).map(a=>` · <span class="${a.v<0?"ajd":"aja"}">${a.v<0?"−":"+"}${brl(Math.abs(a.v))}${a.m?" "+esc(a.m):""}</span>`).join("")}</div>
+   <div class="ka"><button class="btn" data-adv>${nextLbl(p)}</button><button class="small" data-prt>Imprimir</button><button class="small" data-aj>Ajustar</button><a class="small" href="${waCliente(p)}" target="_blank" rel="noopener">WhatsApp</a><button class="small cx" data-cx>Cancelar</button></div>
   </article>`;
 }
 function renderBoard(){
@@ -786,10 +810,37 @@ async function boardClick(e){
   try{
     if(b.dataset.adv!=null){b.disabled=true;await src.status(p,nextSt(p))}
     if(b.dataset.prt!=null)printPedido(p);
+    if(b.dataset.aj!=null)abrirAjuste(p);
     if(b.dataset.cx!=null){if(b.dataset.sure){b.disabled=true;await src.status(p,"cancelado")}else{b.dataset.sure=1;b.textContent="Confirmar cancelamento"}}
   }catch(x){b.disabled=false;alerta(0);$("#toast").textContent="Não foi possível atualizar: "+(x.message||x)}
 }
 
+/* --- ajustar pedido: forma de pagamento, descontos e acréscimos --- */
+let AJ=null;
+function abrirAjuste(p){AJ={p,pag:p.pagamento,troco:+p.troco||0,aj:(p.ajustes||[]).map(a=>({...a}))};ajRender();$("#dAj").showModal()}
+const ajBase=()=>{const p=AJ.p;return r2((+p.subtotal||0)+(+p.taxa||0)-(+p.desconto||0))};
+const ajTotal=()=>r2(ajBase()+AJ.aj.reduce((s,a)=>s+(+a.v||0),0));
+function ajRender(){const p=AJ.p;$("#ajT").textContent="Ajustar pedido #"+p.n;
+  $("#ajBody").innerHTML=`<label class="f" for="ajPag">Forma de pagamento</label><select class="in" id="ajPag">${Object.keys(C.pagamentos).map(k=>`<option value="${k}" ${k==AJ.pag?"selected":""}>${esc(pagNome(k))}${C.pagamentos[k].on?"":" (desligada no cardápio)"}</option>`).join("")}</select>
+  ${AJ.pag=="dinheiro"?`<label class="f" for="ajTroco">Troco para (R$)</label><input class="in" id="ajTroco" inputmode="decimal" value="${AJ.troco||""}">`:""}
+  <h3 style="font-size:18px;margin:16px 0 6px">Descontos e acréscimos</h3>
+  <div class="tot"><div><span>Itens + entrega${p.desconto?" − cupom":""}</span><span>${brl(ajBase())}</span></div>
+  ${AJ.aj.map((a,i)=>`<div><span>${esc(ajTxt(a))} <button class="small" data-ajrm="${i}" aria-label="Remover">remover</button></span><span>${a.v<0?"− ":"+ "}${brl(Math.abs(a.v))}</span></div>`).join("")}
+  <div class="big"><span>Novo total</span><span>${brl(ajTotal())}</span></div></div>
+  <div class="two" style="margin-top:10px"><div><label class="f" for="ajTipo">Tipo</label><select class="in" id="ajTipo"><option value="-1">Desconto</option><option value="1">Acréscimo</option></select></div>
+  <div><label class="f" for="ajVal">Valor</label><div style="display:flex;gap:6px"><input class="in" id="ajVal" inputmode="decimal" placeholder="Ex.: 5"><select class="in" id="ajUn" style="width:auto;min-width:76px"><option value="r">R$</option><option value="p">%</option></select></div></div></div>
+  <label class="f" for="ajMot">Motivo (aparece na comanda)</label><input class="in" id="ajMot" placeholder="Ex.: cliente fiel, embalagem extra">
+  <button class="btn alt" id="ajAdd" style="margin-top:8px">Adicionar</button><p class="err" id="ajErr"></p>`}
+$("#dAj").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!AJ)return;
+  if(b.dataset.ajrm!=null){AJ.aj.splice(+b.dataset.ajrm,1);ajRender()}
+  if(b.id=="ajAdd"){const v=num($("#ajVal").value),un=$("#ajUn").value,sg=+$("#ajTipo").value;if(!(v>0)){$("#ajErr").textContent="Informe um valor maior que zero.";return}
+    const val=r2(sg*(un=="p"?ajBase()*v/100:v)),mot=$("#ajMot").value.trim()+(un=="p"?($("#ajMot").value.trim()?" ":"")+String(v).replace(".",",")+"%":"");
+    if(ajTotal()+val<0){$("#ajErr").textContent="O desconto deixaria o total negativo.";return}
+    AJ.aj.push({v:val,m:mot.slice(0,60)});ajRender()}});
+$("#dAj").addEventListener("change",e=>{if(!AJ)return;if(e.target.id=="ajPag"){AJ.pag=e.target.value;ajRender()}if(e.target.id=="ajTroco")AJ.troco=num(e.target.value)});
+$("#ajSave").addEventListener("click",async()=>{if(!AJ)return;const b=$("#ajSave");b.disabled=true;
+  try{await src.update(AJ.p,{pagamento:AJ.pag,troco:AJ.pag=="dinheiro"?(AJ.troco||0):0,ajustes:AJ.aj,total:ajTotal()});$("#dAj").close();toastMsg("Pedido #"+AJ.p.n+" atualizado: "+brl(ajTotal()))}
+  catch(x){$("#ajErr").textContent="Não foi possível salvar: "+(x.message||x)}b.disabled=false});
 /* --- comanda --- */
 function comandaHtml(p,coz){
   const I=C.impressao,e=p.endereco,ln='<div class="cl"></div>',pr=I.precos&&!coz,lines=t=>esc(t).split("\n").map(x=>`<div class="cc">${x}</div>`).join("");
@@ -799,8 +850,8 @@ function comandaHtml(p,coz){
   ${e&&I.end&&!coz?`<div>${esc(e.rua)}</div><div>${esc(e.bairro)}${e.ref?" · "+esc(e.ref):""}</div>${e.consultar?"<div><b>TAXA DE ENTREGA A CONSULTAR</b></div>":""}`:""}${ln}
   ${(p.itens||[]).map(i=>`<div class="cr"><span><b>${esc(i.q)}x ${esc(i.nome)}</b></span>${pr?`<span>${brl(i.unit*i.q)}</span>`:""}</div>${(i.det||[]).map(d=>`<div class="cd">- ${esc(d)}</div>`).join("")}`).join("")}
   ${p.obs&&(I.obs||coz)?`${ln}<div><b>OBS:</b> ${esc(p.obs)}</div>`:""}${ln}
-  ${pr?`<div class="cr"><span>Subtotal</span><span>${brl(p.subtotal)}</span></div>${p.taxa?`<div class="cr"><span>Entrega</span><span>${brl(p.taxa)}</span></div>`:""}${p.desconto?`<div class="cr"><span>Desconto ${esc(p.cupom)}</span><span>-${brl(p.desconto)}</span></div>`:""}
-  <div class="cr big"><span>TOTAL</span><span>${brl(p.total)}</span></div>`:""}${I.pag&&!coz?`<div>Pagamento: ${esc(PAGN[p.pagamento]||p.pagamento)}${p.troco?" · troco p/ "+brl(p.troco):""}</div>`:""}
+  ${pr?`<div class="cr"><span>Subtotal</span><span>${brl(p.subtotal)}</span></div>${p.taxa?`<div class="cr"><span>Entrega</span><span>${brl(p.taxa)}</span></div>`:""}${p.desconto?`<div class="cr"><span>Desconto ${esc(p.cupom)}</span><span>-${brl(p.desconto)}</span></div>`:""}${(p.ajustes||[]).map(a=>`<div class="cr"><span>${esc(ajTxt(a))}</span><span>${a.v<0?"-":"+"}${brl(Math.abs(a.v))}</span></div>`).join("")}
+  <div class="cr big"><span>TOTAL</span><span>${brl(p.total)}</span></div>`:""}${I.pag&&!coz?`<div>Pagamento: ${esc(pagNome(p.pagamento))}${p.troco?" · troco p/ "+brl(p.troco):""}</div>`:""}
   ${I.rodape&&!coz?ln+lines(I.rodape):""}</div>`;
 }
 const comandaTudo=p=>{const I=C.impressao;let h="";for(let i=0;i<Math.max(1,Math.min(3,+I.vias||1));i++)h+=comandaHtml(p,false);if(I.cozinha)h+=comandaHtml(p,true);return h};
@@ -854,8 +905,8 @@ function comandaTexto(p,coz){
   if(e&&I.end&&!coz){o+=wrap(tx(e.rua)).join("\n")+"\n"+wrap(tx(e.bairro+(e.ref?" - "+e.ref:""))).join("\n")+"\n";if(e.consultar)o+=B1+"TAXA DE ENTREGA A CONSULTAR\n"+B0}
   o+=ln;(p.itens||[]).forEach(i=>{const t=i.q+"x "+i.nome;o+=B1+(pr?lr(t,brl(i.unit*i.q)):wrap(tx(t)).join("\n")+"\n")+B0;(i.det||[]).forEach(d=>o+=wrap("  - "+tx(d)).join("\n")+"\n")});
   if(p.obs&&(I.obs||coz))o+=ln+B1+"OBS: "+B0+wrap(tx(p.obs)).join("\n")+"\n";
-  o+=ln;if(pr){o+=lr("Subtotal",brl(p.subtotal));if(p.taxa)o+=lr("Entrega",brl(p.taxa));if(p.desconto)o+=lr("Desconto "+(p.cupom||""),"-"+brl(p.desconto));o+=B1+GS+"!\x01"+lr("TOTAL",brl(p.total))+NOR+B0}
-  if(I.pag&&!coz)o+=wrap(tx("Pagamento: "+(PAGN[p.pagamento]||p.pagamento||"")+(p.troco?" - troco p/ "+brl(p.troco):""))).join("\n")+"\n";
+  o+=ln;if(pr){o+=lr("Subtotal",brl(p.subtotal));if(p.taxa)o+=lr("Entrega",brl(p.taxa));if(p.desconto)o+=lr("Desconto "+(p.cupom||""),"-"+brl(p.desconto));(p.ajustes||[]).forEach(a=>o+=lr(ajTxt(a),(a.v<0?"-":"+")+brl(Math.abs(a.v))));o+=B1+GS+"!\x01"+lr("TOTAL",brl(p.total))+NOR+B0}
+  if(I.pag&&!coz)o+=wrap(tx("Pagamento: "+pagNome(p.pagamento)+(p.troco?" - troco p/ "+brl(p.troco):""))).join("\n")+"\n";
   if(I.rodape&&!coz)o+=ln+ctr(I.rodape);
   o+=ES+"d\x04"+(cf.corte?GS+"V\x41\x03":"");return o}
 async function qzPrint(p){const cf=QZC();if(!cf.printer)throw new Error("Escolha a impressora na aba Impressão");await qzConnect();
@@ -903,7 +954,7 @@ async function loadRel(k){
   out.innerHTML=`<div class="kpis"><div><span>Faturamento</span><b>${brl(fat)}</b></div><div><span>Pedidos</span><b>${ok.length}</b></div><div><span>Ticket médio</span><b>${brl(ok.length?fat/ok.length:0)}</b></div><div><span>Taxas de entrega</span><b>${brl(tx)}</b></div><div><span>Descontos</span><b>${brl(dc)}</b></div><div><span>Cancelados</span><b>${cx}</b></div></div>
   <h2>Faturamento ${dias<=1?"por hora":"por dia"}</h2>${porT.length?bars(porT,brl):'<p class="help">Nenhum pedido no período.</p>'}
   <div class="two"><div><h2>Mais vendidos</h2>${prodQ.length?bars(prodQ,v=>v+" un"):'<p class="help">Sem vendas.</p>'}</div>
-  <div><h2>Por forma de pagamento</h2>${bars(agg(ok,p=>PAGN[p.pagamento]||p.pagamento,p=>+p.total||0),brl)}
+  <div><h2>Por forma de pagamento</h2>${bars(agg(ok,p=>pagNome(p.pagamento),p=>+p.total||0),brl)}
   <h2>Entrega × retirada</h2>${bars(agg(ok,p=>p.modo=="entrega"?"Entrega":"Retirada",()=>1),v=>v+" pedidos")}</div></div>
   <h2>Entregas por bairro</h2>${bars(agg(ok.filter(p=>p.endereco),p=>p.endereco.bairro||"Sem bairro",()=>1),v=>v+" pedidos")}
   <div class="hrow"><h2>Pedidos do período</h2><button class="btn alt" id="csvP">Exportar planilha</button></div>
